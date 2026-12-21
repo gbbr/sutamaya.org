@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "build:corpus": "node scripts/update-data.mjs post --quiet && node scripts/build-corpus.mjs",
+    "export:notebooklm": "node scripts/update-data.mjs post --quiet && node scripts/export-notebooklm.mjs",
     "update-data": "node scripts/update-data.mjs",
     "migrate:local": "wrangler d1 migrations apply DB --local",
     "dev:worker": "npm run migrate:local && wrangler dev --port ${WORKER_PORT:-8787}",

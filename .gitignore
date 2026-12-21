@@ -15,6 +15,7 @@ web/public/data/
 # resources under web/ios/ and web/android/ are what's committed.
 web/assets/
 data/sujato.post/
+/notebooklm/
 # A review round's packets and answers, in the copy where it runs (data/upstream/README.md).
 data/*/review/
 .env

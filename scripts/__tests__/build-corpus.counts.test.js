@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KN_BOOKS, uidDocuments } from '../lib/collections.js';
+import { KN_BOOKS, formatRef, uidDocuments } from '../lib/collections.js';
+import { notebookSources } from '../export-notebooklm.mjs';
 import { compareSegmentKeys } from '../lib/segmentKeys.js';
 import { SUTTA_TEXT_MAX_ENTRIES } from '../../web/src/lib/corpus/cacheConfig';
 
@@ -69,6 +70,38 @@ describe('build-corpus sutta counts (real data)', () => {
     });
   }
 });
+
+it("exports Sujato's English in reader order with IDs only in headings and no notes", () => {
+  const sources = notebookSources();
+  expect(sources.size).toBeLessThanOrEqual(50);
+  for (const text of sources.values()) {
+    expect(text.trim().split(/\s+/).length).toBeLessThan(500000);
+    expect(Buffer.byteLength(text)).toBeLessThan(200_000_000);
+  }
+  const markdown = [...sources.values()].join('\n');
+  const titles = [...markdown.matchAll(/^# (\S+) — /gm)].map((m) => m[1]);
+  expect(titles).toEqual(Object.values(corpus.suttas).map((s) => s.ref));
+  expect(markdown).toContain('# MN10 — The Establishment of Awareness\n\nSo I have heard.');
+  expect(markdown).toContain('## AN2.1 — Faults\n\nSo I have heard.');
+  expect(markdown).toContain('## Dhp1\n\nIntention is the leader of things;  \n');
+  expect(markdown).not.toMatch(/^#+ .*\d:\d/m);
+
+  // Compare each body with the built reader, removing only headings and list markers.
+  const bodies = markdown.split(/^# .*\n/gm).slice(1);
+  for (const [i, uid] of Object.keys(corpus.suttas).entries()) {
+    const segments = JSON.parse(fs.readFileSync(path.join(dataDir, 'text', uid + '.json'), 'utf8'));
+    const inner = new Set(segments.map((s) => s.key.split(':')[0]));
+    inner.delete(uid);
+    if (inner.size) {
+      const ids = [...bodies[i].matchAll(/^## (\S+)/gm)].map((m) => m[1]);
+      expect(ids, uid).toEqual([...inner].map(formatRef));
+    }
+    const expected = segments.filter((s) => s.role !== 'heading' && !s.en.startsWith('(This is a ghost sutta')
+      && !s.en.startsWith('(This text consists of the title only')).map((s) => s.en).join(' ');
+    const actual = bodies[i].replace(/^##.*$/gm, '').replace(/^- /gm, '');
+    expect(actual.trim().replace(/\s+/g, ' '), uid).toBe(expected.replace(/\s+/g, ' '));
+  }
+}, 30000);
 
 // The shard files themselves, which flushShard builds by concatenating already-serialized JSON
 // rather than re-stringifying — so nothing else would catch a bad separator or an unescaped uid.

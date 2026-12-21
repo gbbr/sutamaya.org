@@ -114,6 +114,17 @@ More: [docs/retranslation.md](docs/retranslation.md) for how it works,
 [docs/translation-changes.md](docs/translation-changes.md) for what changed (written for readers),
 and the [retranslate skill](.claude/skills/retranslate/SKILL.md) for Claude Code.
 
+### Exporting Sujato's translations for NotebookLM
+
+`npm run export:notebooklm` reapplies the editorial rules and writes Markdown files to
+`notebooklm/`. Upload the files together as sources. Each covers a division of DN, MN, SN or AN,
+or one book of KN. The export keeps the translated titles and reader text, including abbreviated
+repetitions. It leaves out notes, descriptions, Pali and notices about absent texts.
+
+Sutta IDs appear only in headings, including individual texts in a group and Dhammapada
+verses. In **Configure Chat → Custom**, ask “Include the sutta ID from the nearest applicable
+heading beside each citation. Preserve any range when there is no individual ID.”
+
 ### The dictionary
 
 Lookups come from the [Digital Pali Dictionary](https://www.dpdict.net/), cut down to the words
