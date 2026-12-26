@@ -38,7 +38,7 @@ interface ReaderMenuPanelProps {
 // one. There is no 'system' tile: the picker matches against the resolved theme.
 const THEME_TILES: Array<{ id: ResolvedTheme; label: string; bg: string; fg: string; pali: string }> = [
   { id: 'light', label: 'Light', bg: '#FAF8F3', fg: '#1B1917', pali: '#7A5B2E' },
-  { id: 'dark', label: 'Dark', bg: '#2A241E', fg: '#EDE6D9', pali: '#C9A86F' },
+  { id: 'dark', label: 'Dark', bg: '#221D18', fg: '#EDE6D9', pali: '#C9A86F' },
   { id: 'sepia', label: 'Sepia', bg: '#F3E7D3', fg: '#3A2E1E', pali: '#8C6222' },
 ];
 
